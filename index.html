@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ready to Speak - Revision</title>
+<style>
+:root{
+  --navy:#1B3A5C; --teal:#17868A; --tealDark:#0E5F63; --amber:#C07A12;
+  --amberTint:#FDF3E0; --tealTint:#E4F2F2; --panel:#F5F7F9; --blue:#EAF0F6;
+  --hair:#C9D4DE; --grey:#5A6772; --ok:#1E7A46; --okBg:#E6F4EC; --no:#B23B3B; --noBg:#FBEAEA;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Calibri,"Segoe UI",system-ui,sans-serif;color:#222;background:#fff;font-size:20px;line-height:1.5}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+.topbar{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.topbar .mname{color:var(--amber);font-weight:bold;flex:1;text-align:center;font-size:19px}
+.topbar .counter{color:#DCE7F0;font-size:17px;min-width:64px;text-align:right}
+.menuBtn,.fsBtn{background:transparent;color:#fff;border:2px solid #ffffff55;border-radius:8px;
+  padding:8px 12px;min-height:44px;font-size:16px}
+.menuBtn:hover,.fsBtn:hover{background:#ffffff1a}
+
+.main{max-width:900px;margin:0 auto;padding:22px 18px 30px}
+.footer{max-width:900px;margin:0 auto;padding:12px 18px 26px;display:flex;align-items:center;gap:12px}
+.footer .tip{flex:1;color:var(--grey);font-size:16px}
+.navbtn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:bold}
+.navbtn:hover{background:var(--tealDark)}
+.navbtn[disabled]{background:#B7C3CC;cursor:not-allowed}
+.navbtn.ghost{background:#fff;color:var(--navy);border:2px solid var(--hair)}
+
+/* home */
+.hero{margin-bottom:6px}
+.hero .eyebrow{color:var(--amber);font-weight:bold;letter-spacing:.06em;text-transform:uppercase;font-size:15px}
+.hero h1{color:var(--navy);font-size:36px;margin:6px 0 4px}
+.hero p{color:var(--grey);margin:0 0 14px;font-size:19px}
+.grouphdr{color:var(--tealDark);font-weight:bold;font-size:16px;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 10px;border-bottom:2px solid var(--hair);padding-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{text-align:left;background:var(--panel);border:1px solid var(--hair);border-left:6px solid var(--teal);
+  border-radius:12px;padding:14px 16px;min-height:100px;display:flex;flex-direction:column;gap:4px}
+.card:hover{background:#eef2f5}
+.card .step{color:var(--amber);font-weight:bold;font-size:14px;text-transform:uppercase;letter-spacing:.05em;display:block}
+.card .ct{color:var(--navy);font-weight:bold;font-size:20px;display:block}
+.card .cd{color:var(--grey);font-size:16px;display:block}
+.card.review{border-left-color:var(--amber);background:var(--amberTint)}
+
+/* pick */
+.qbox{background:var(--tealTint);border-left:8px solid var(--teal);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.qbox .qlabel{color:var(--tealDark);font-weight:bold;font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.qbox .qtext{color:var(--navy);font-size:26px;font-weight:bold;margin-top:6px;line-height:1.35}
+.opts{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.opt{width:100%;text-align:left;background:#fff;border:2px solid var(--hair);border-radius:12px;
+  padding:14px 18px;min-height:56px;font-size:21px;color:#222}
+.opt:hover{border-color:var(--teal)}
+.opt .mk{font-weight:bold;margin-right:6px}
+.opt.correct{background:var(--okBg);border-color:var(--ok);color:var(--ok);font-weight:bold}
+.opt.wrong{background:var(--noBg);border-color:var(--no);color:var(--no)}
+.opt.dim{opacity:.55}
+.opt[disabled]{cursor:default}
+.fb{min-height:30px;font-size:19px;font-weight:bold;margin-bottom:8px}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--no)}
+
+/* score */
+.scorewrap{text-align:center;padding:20px 10px}
+.scorewrap .big{font-size:54px;font-weight:bold;color:var(--navy)}
+.scorewrap .band{font-size:22px;color:var(--tealDark);margin:8px 0 18px;font-weight:bold}
+.scorewrap .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* quiz */
+.setup{max-width:520px;margin:0 auto;text-align:center}
+.setup h2{color:var(--navy)}
+.chips{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.chip{background:#fff;border:2px solid var(--hair);border-radius:10px;padding:10px 18px;min-height:44px;font-weight:bold;color:var(--navy)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.names{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.names input{padding:10px 12px;font-size:19px;border:2px solid var(--hair);border-radius:8px;min-height:44px}
+.qcat{display:inline-block;background:var(--navy);color:#fff;font-size:14px;font-weight:bold;text-transform:uppercase;
+  letter-spacing:.05em;padding:4px 10px;border-radius:20px;margin-bottom:8px}
+.answer{background:var(--amberTint);border:1px solid var(--amber);border-radius:10px;padding:14px 16px;font-size:21px;color:var(--navy);margin:14px 0}
+.awardrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.awardrow .navbtn{flex:1;min-width:120px}
+.scoreboard{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;border-top:1px solid var(--hair);padding-top:14px}
+.tcard{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--hair);border-radius:10px;padding:10px 14px;text-align:center}
+.tcard .tn{color:var(--navy);font-weight:bold}
+.tcard .ts{font-size:30px;color:var(--teal);font-weight:bold}
+.tcard.lead{border-color:var(--amber);background:var(--amberTint)}
+
+/* voice picker */
+.voicebar{background:var(--panel);border:1px solid var(--hair);border-left:6px solid var(--navy);
+  border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;gap:12px;
+  align-items:center;flex-wrap:wrap}
+.vlabel{color:var(--navy);font-size:17px;font-weight:bold;flex:1;min-width:220px}
+.vtag{display:inline-block;background:var(--navy);color:#fff;font-size:13px;letter-spacing:.05em;
+  padding:3px 9px;border-radius:20px;margin-right:8px;vertical-align:2px}
+.vselect{font-family:inherit;font-size:17px;padding:9px 10px;min-height:44px;
+  border:2px solid var(--hair);border-radius:8px;background:#fff;color:#222;max-width:100%}
+.qvoice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.qvoice .lbl{color:var(--grey);font-size:16px}
+.qvoice .chip{padding:8px 14px;min-height:44px;font-size:16px}
+/* say it aloud */
+.speakbtn{background:#fff;border:2px solid var(--teal);color:var(--tealDark);border-radius:10px;
+  padding:10px 16px;min-height:44px;font-weight:bold;font-size:17px}
+.speakbtn:hover{background:var(--tealTint)}
+.speakbtn.small{padding:8px 12px;font-size:16px}
+.qhead{display:flex;align-items:flex-start;gap:12px}
+.qhead .qtext{flex:1}
+.hearrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.aloudbox{background:var(--panel);border:1px solid var(--hair);border-left:8px solid var(--teal);
+  border-radius:12px;padding:22px 22px 18px;margin-bottom:16px}
+.aloudtext{font-size:30px;color:var(--navy);font-weight:bold;line-height:1.55}
+.chunk{color:var(--amber);font-weight:bold}
+.stress{color:var(--tealDark);text-decoration:underline;text-underline-offset:5px}
+.tipline{color:var(--grey);font-size:17px;margin-top:12px}
+.saynow{background:var(--amberTint);border-left:8px solid var(--amber);border-radius:10px;
+  padding:14px 18px;font-size:19px;color:var(--navy);margin-bottom:14px}
+.audiowarn{background:var(--amberTint);border:1px solid var(--amber);border-radius:10px;
+  padding:12px 16px;color:var(--navy);font-size:17px;margin-bottom:16px}
+@media (max-width:520px){
+  .aloudtext{font-size:24px}
+}
+@media (max-width:520px){
+  body{font-size:18px}
+  .hero h1{font-size:30px}
+  .qbox .qtext{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="menuBtn" id="menuBtn">Menu</button>
+  <div class="mname" id="mname">Ready to Speak</div>
+  <div class="counter" id="counter"></div>
+  <button class="fsBtn" id="fsBtn">Full screen</button>
+</div>
+<div class="main" id="main"></div>
+<div class="footer" id="footer"></div>
+
+<script>
+"use strict";
+var opts2=["is","are"];
+var PARTS=[
+ {id:"isare",hear:"fill",group:"Build your sentences",step:"Part 1",title:"There is / There are",desc:"Choose is or are. Watch the words you cannot count.",
+  kind:"pick",questions:[
+   {q:"There ____ a lot of traffic in the morning.",o:opts2,a:0},
+   {q:"There ____ many things to see and do.",o:opts2,a:1},
+   {q:"There ____ lots of fresh food at the market.",o:opts2,a:0},
+   {q:"There ____ a lot of people at the festival.",o:opts2,a:1},
+   {q:"There ____ not much space inside.",o:opts2,a:0},
+   {q:"There ____ two train stations in my suburb.",o:opts2,a:1}
+ ]},
+ {id:"youcan",hear:"fill",group:"Build your sentences",step:"Part 2",title:"You can + verb",desc:"Choose the correct verb. Use the simple verb after can.",
+  kind:"pick",questions:[
+   {q:"You can ____ the mountains from the top.",o:["see","to see","seeing"],a:0},
+   {q:"You can ____ a boat on the lake.",o:["rides","ride","riding"],a:1},
+   {q:"You can ____ fresh bread here every morning.",o:["to buy","buying","buy"],a:2},
+   {q:"You can ____ the old church in the centre.",o:["visit","to visit","visits"],a:0}
+ ]},
+ {id:"aan",hear:"fill",group:"Build your sentences",step:"Part 3",title:"a or an",desc:"Choose a or an. Say it aloud first.",
+  kind:"pick",questions:[
+   {q:"It is ____ old town.",o:["a","an"],a:1},
+   {q:"It is ____ beautiful beach.",o:["a","an"],a:0},
+   {q:"There is ____ interesting museum.",o:["a","an"],a:1},
+   {q:"It is ____ university town.",o:["a","an"],a:0},
+   {q:"It is ____ empty street at night.",o:["a","an"],a:1},
+   {q:"It is ____ big, modern city.",o:["a","an"],a:0}
+ ]},
+ {id:"place",hear:"fill",group:"Build your sentences",step:"Part 4",title:"Words for place",desc:"Choose the best word for place.",
+  kind:"pick",questions:[
+   {q:"The library is ____ the school and the park.",o:["between","next to","opposite"],a:0},
+   {q:"The cafe is ____ the station, across the road.",o:["near","opposite","in"],a:1},
+   {q:"My suburb is ____ the city, near the airport.",o:["in the centre of","on the edge of","next to"],a:1},
+   {q:"The chemist is ____ the supermarket. They share a wall.",o:["opposite","between","next to"],a:2}
+ ]},
+ {id:"factop",hear:"question",group:"Build your sentences",step:"Part 5",title:"Fact or opinion?",desc:"Some are not easy. Choose one.",
+  kind:"pick",questions:[
+   {q:"Many people say it is the best beach in Sydney.",o:["Fact","Opinion"],a:1},
+   {q:"The train from the city takes forty minutes.",o:["Fact","Opinion"],a:0},
+   {q:"I think the museum is a little boring.",o:["Fact","Opinion"],a:1},
+   {q:"It is the most beautiful park in the whole city.",o:["Fact","Opinion"],a:1},
+   {q:"The market opens at seven o'clock every Sunday.",o:["Fact","Opinion"],a:0},
+   {q:"The old town is more interesting than the new town.",o:["Fact","Opinion"],a:1}
+ ]},
+ {id:"link",hear:"fill",group:"Say it well",step:"Part 6",title:"Linking words",desc:"Choose the best linking word.",
+  kind:"pick",questions:[
+   {q:"____ , it is a lively place with people from many countries.",o:["First","Finally","Also"],a:0},
+   {q:"You can eat there, and you can shop ____ .",o:["First","as well","Next"],a:1},
+   {q:"____ good thing is the train station in the centre.",o:["Also","Another","Finally"],a:1},
+   {q:"____ , I love my suburb because it feels like home.",o:["Next","First","Finally"],a:2}
+ ]},
+ {id:"strat",hear:"option",group:"Say it well",step:"Part 7",title:"Speaking strategies",desc:"What do you say? Choose one.",
+  kind:"pick",questions:[
+   {q:"You forget your next point. What do you say?",o:["Sorry, I mean...","Let me see... where was I?","Thank you."],a:1},
+   {q:"You do not know the English word for a thing.",o:["It is a kind of fruit.","Please listen.","See you."],a:0},
+   {q:"You said fifteen, but you meant fifty.",o:["That is a good question.","Sorry, I mean fifty, not fifteen.","Let me see."],a:1},
+   {q:"You did not hear the question.",o:["What?","Sorry, can you say that again, please?","I do not know."],a:1},
+   {q:"A person in the audience looks confused.",o:["Let me say that again.","Goodbye.","Yes."],a:0}
+ ]},
+ {id:"reg",hear:"question",group:"Say it well",step:"Part 8",title:"Friendly or for the class?",desc:"Choose the right one for a talk to your class.",
+  kind:"pick",questions:[
+   {q:"Good afternoon everyone.",o:["Friendly","For the class"],a:1},
+   {q:"G'day, how ya going?",o:["Friendly","For the class"],a:0},
+   {q:"I'd like to tell you about my home town.",o:["Friendly","For the class"],a:1},
+   {q:"It's a pretty cool place, to be honest.",o:["Friendly","For the class"],a:0},
+   {q:"Please feel free to ask questions at the end.",o:["Friendly","For the class"],a:1},
+   {q:"Anyway, yeah, that's about it.",o:["Friendly","For the class"],a:0}
+ ]},
+ {id:"polite",hear:"option",group:"Say it well",step:"Part 9",title:"Ask politely",desc:"Choose the polite request.",
+  kind:"pick",questions:[
+   {q:"You want the class to move to the front.",o:["Move to the front.","Could you please move to the front?","Front. Now."],a:1},
+   {q:"You want someone to say something again.",o:["Say that again.","What?","Could you say that again, please?"],a:2},
+   {q:"You want the class to turn off their phones.",o:["Would you mind turning off your phone?","Phone off.","Turn off phone."],a:0},
+   {q:"You want the class to look at a photo.",o:["Look.","Please look at this photo.","See this."],a:1}
+ ]},
+ {id:"aloud",group:"Say it well",step:"Part 10",title:"Say it aloud",desc:"Listen to the model, then say it the same way.",
+  kind:"aloud",items:[
+   {t:"Good afternoon everyone. // My name is Nina. // Thank you for listening today.",
+    s:"Good afternoon everyone. My name is Nina. Thank you for listening today.",
+    v:"female",pitch:1.0,
+    tip:"This is the frame of your talk. Take a small pause at each //."},
+   {t:"Today I want to talk about // my favourite place // in Sydney.",
+    s:"Today I want to talk about my favourite place in Sydney.",
+    v:"female",pitch:1.0,
+    tip:"Break a long sentence into small groups of words."},
+   {t:"There are more than a *thousand* people at the market.",
+    s:"There are more than a thousand people at the market.",
+    v:"male",pitch:0.95,
+    tip:"Say the number a little louder. Numbers carry your message."},
+   {t:"My city is famous for its beautiful *old* buildings.",
+    s:"My city is famous for its beautiful old buildings.",
+    v:"female",pitch:1.05,
+    tip:"Stress the describing word that matters most."},
+   {t:"First, // it is a lively place // with people from many countries.",
+    s:"First, it is a lively place with people from many countries.",
+    v:"male",pitch:1.0,
+    tip:"Say the linking word a little louder, then stop for one second."},
+   {t:"You can walk by the river, // and you can eat at the night market.",
+    s:"You can walk by the river, and you can eat at the night market.",
+    v:"female",pitch:1.0,
+    tip:"Two ideas, one small pause between them."},
+   {t:"I love my suburb // because it feels like *home*.",
+    s:"I love my suburb because it feels like home.",
+    v:"male",pitch:0.95,
+    tip:"This is your opinion. Slow down on the last word."},
+   {t:"Could you say that again, *please*?",
+    s:"Could you say that again, please?",
+    v:"female",pitch:1.15,
+    tip:"A polite question. Let your voice go up at the end."},
+   {t:"Thank you for listening. // Are there any questions?",
+    s:"Thank you for listening. Are there any questions?",
+    v:"male",pitch:1.08,
+    tip:"Finish clearly, then smile and wait."}
+ ]},
+ {id:"quiz",group:"Class review",step:"Review",title:"Quiz: teams or solo",desc:"Play as a class in teams, or revise on your own.",kind:"quiz"}
+];
+
+var QUIZ=[
+ {c:"Grammar",q:"Say it right: There ____ a lot of traffic.",a:"is (traffic cannot be counted)"},
+ {c:"Grammar",q:"Say TWO things you can do at a beach. Use \u201cYou can...\u201d",a:"Any two, for example: You can swim. You can walk on the sand."},
+ {c:"Grammar",q:"a or an? ____ university town.",a:"a (university sounds like \u201cyou\u201d)"},
+ {c:"Place",q:"Which word? The library is ____ the school and the park.",a:"between"},
+ {c:"Opinion",q:"Fact or opinion? \u201cI think the park is beautiful.\u201d",a:"opinion"},
+ {c:"Linking",q:"Give a linking word for your LAST point.",a:"Finally"},
+ {c:"Linking",q:"Add an idea: There is a park. There is ____ a library.",a:"also (or: ...a library as well)"},
+ {c:"Strategy",q:"You forget your next point. What can you say?",a:"\u201cLet me see... where was I?\u201d"},
+ {c:"Strategy",q:"You made a mistake. How do you fix it?",a:"\u201cSorry, I mean...\u201d and say it correctly"},
+ {c:"Register",q:"Friendly or for the class? \u201cG'day, how ya going?\u201d",a:"friendly"},
+ {c:"Polite",q:"Make it polite: \u201cSay that again.\u201d",a:"\u201cCould you say that again, please?\u201d"},
+ {c:"Frame",q:"What are the FOUR parts of the frame of a talk?",a:"greet, say your name, say your topic, thank the audience"},
+ {c:"Grammar",q:"Fix it: \u201cYou can seeing the mountains.\u201d",a:"You can see the mountains."},
+ {c:"Number",q:"Say a sentence about a place with a number in it.",a:"For example: It is about 300 km from Sydney."},
+ {c:"Strategy",q:"Name TWO of the six speaking strategies.",a:"For example: chunk and pause; look and smile."},
+ {c:"Opinion",q:"Finish it: \u201cI love my suburb because ____ .\u201d",a:"Any real reason (not just \u201cgood\u201d or \u201cnice\u201d)."},
+ {c:"Register",q:"Change to class language: \u201cSee ya!\u201d",a:"\u201cThank you for listening.\u201d"},
+ {c:"Grammar",q:"Say it right: There ____ lots of fresh food.",a:"is (food cannot be counted)"}
+];
+
+/* ---------- speech ---------- */
+var SPEECH=('speechSynthesis' in window)&&(typeof SpeechSynthesisUtterance!=='undefined');
+var VOICE=null;
+var ALLV=[],FEMV=[],MALEV=[],OTHV=[];
+var PICK={female:null,male:null};
+var QVOICE='female';
+var F_RE=/(karen|catherine|samantha|susan|zira|hazel|fiona|moira|tessa|serena|allison|ava|joanna|aria|natasha|clara|libby|sonia|emily|kate|linda|heather|jenny|michelle|amelie|nicky|female|woman|girl)/i;
+var M_RE=/(daniel|alex|david|mark|rishi|ryan|guy|fred|oliver|thomas|gordon|james|william|liam|christopher|eric|roger|steffan|brandon|george|arthur|aaron|lee|male|man|boy)/i;
+function rankLang(v){var l=(v.lang||'');if(/en[-_]AU/i.test(l))return 0;if(/en[-_]GB/i.test(l))return 1;if(/en[-_]NZ/i.test(l))return 2;if(/^en/i.test(l))return 3;return 9;}
+function loadVoice(){
+  if(!SPEECH)return;
+  var vs=[];try{vs=window.speechSynthesis.getVoices()||[];}catch(e){}
+  ALLV=vs.filter(function(v){return /^en/i.test(v.lang||'');});
+  ALLV.sort(function(a,b){return rankLang(a)-rankLang(b);});
+  FEMV=ALLV.filter(function(v){return F_RE.test(v.name||'');});
+  MALEV=ALLV.filter(function(v){return M_RE.test(v.name||'');});
+  OTHV=ALLV.filter(function(v){return FEMV.indexOf(v)<0&&MALEV.indexOf(v)<0;});
+  if(!PICK.female)PICK.female=FEMV[0]||OTHV[0]||ALLV[0]||null;
+  if(!PICK.male)PICK.male=MALEV[0]||OTHV[1]||OTHV[0]||ALLV[0]||null;
+  VOICE=PICK.female||PICK.male||ALLV[0]||null;
+}
+function voiceFor(want){
+  if(want==='female')return PICK.female||VOICE;
+  if(want==='male')return PICK.male||VOICE;
+  return (QVOICE==='male'?PICK.male:PICK.female)||VOICE;
+}
+function voiceLabel(want){
+  var v=voiceFor(want);
+  if(!v)return 'no voice found on this computer';
+  return (want==='male'?'Male':'Female')+' voice: '+v.name+' ('+(v.lang||'')+')';
+}
+if(SPEECH){loadVoice();try{window.speechSynthesis.onvoiceschanged=loadVoice;}catch(e){}}
+function speak(text,rate,want,pitch){
+  if(!SPEECH)return;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-AU';u.rate=rate||0.9;u.pitch=pitch||1;
+    var v=voiceFor(want);
+    if(v){u.voice=v;if(v.lang)u.lang=v.lang;}
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){if(SPEECH){try{window.speechSynthesis.cancel();}catch(e){}}}
+function speakBtn(label,text,rate,small,want,pitch){
+  var b=el('button','speakbtn'+(small?' small':''),label);
+  b.onclick=function(){speak(text,rate,want,pitch);};
+  return b;
+}
+function voiceBar(want){
+  var bar=el('div','voicebar');
+  var lab=el('div','vlabel');
+  lab.appendChild(el('span','vtag',want==='male'?'MALE VOICE':'FEMALE VOICE'));
+  lab.appendChild(document.createTextNode(' '+voiceLabel(want)));
+  bar.appendChild(lab);
+  var list=(want==='male')?MALEV.concat(OTHV):FEMV.concat(OTHV);
+  if(list.length>1){
+    var sel=el('select','vselect');
+    list.forEach(function(v,i){
+      var o=document.createElement('option');
+      o.value=String(i);o.textContent=v.name+'  ('+(v.lang||'')+')';
+      if(v===voiceFor(want))o.selected=true;
+      sel.appendChild(o);
+    });
+    sel.onchange=function(){PICK[want]=list[parseInt(sel.value,10)];
+      lab.lastChild.textContent=' '+voiceLabel(want);};
+    bar.appendChild(sel);
+  }
+  return bar;
+}
+function hearText(part,q){
+  var hasGap=/_{2,}/.test(q.q);
+  var mode=part.hear||(hasGap?'fill':'question');
+  if(mode==='fill'&&hasGap)return q.q.replace(/_{2,}/,q.o[q.a]);
+  if(mode==='option')return q.o[q.a];
+  return q.q;
+}
+function askText(q){return q.q.replace(/_{2,}/g,'blank');}
+
+var main=document.getElementById('main');
+var footer=document.getElementById('footer');
+var mname=document.getElementById('mname');
+var counter=document.getElementById('counter');
+var cur=null, qi=0, score=0, answered=[];
+
+function setBar(name,count){mname.textContent=name;counter.textContent=count||'';}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+
+function renderMenu(){
+  stopSpeak();
+  cur=null; setBar('Ready to Speak',''); footer.innerHTML='';
+  main.innerHTML='';
+  var hero=el('div','hero');
+  hero.appendChild(el('div','eyebrow','VU23520  |  Revision'));
+  hero.appendChild(el('h1','','Ready to Speak'));
+  hero.appendChild(el('p',null,'Build your sentences, say it well, then play the class quiz. Tap a card to start.'));
+  main.appendChild(hero);
+  var groups=[];
+  PARTS.forEach(function(p){if(groups.indexOf(p.group)<0)groups.push(p.group);});
+  groups.forEach(function(g){
+    main.appendChild(el('div','grouphdr',g));
+    var wrap=el('div','cards');
+    PARTS.filter(function(p){return p.group===g;}).forEach(function(p){
+      var c=el('button','card'+(p.kind==='quiz'?' review':''));
+      c.appendChild(el('span','step',p.step));
+      c.appendChild(el('span','ct',p.title));
+      c.appendChild(el('span','cd',p.desc));
+      c.onclick=function(){go(p.id);};
+      wrap.appendChild(c);
+    });
+    main.appendChild(wrap);
+  });
+}
+
+function go(id){
+  stopSpeak();
+  cur=PARTS.filter(function(p){return p.id===id;})[0];
+  if(!cur){renderMenu();return;}
+  if(cur.kind==='quiz'){quizSetup();return;}
+  qi=0;score=0;answered=[];
+  if(cur.kind==='aloud'){renderAloud();return;}
+  renderPick();
+}
+
+/* ---------- say it aloud ---------- */
+function aloudText(t){
+  var wrap=el('div','aloudtext');
+  t.split(' ').forEach(function(tok,i){
+    if(i)wrap.appendChild(document.createTextNode(' '));
+    if(tok==='//'){wrap.appendChild(el('span','chunk','//'));return;}
+    var m=tok.match(/^\*(.+?)\*([.,!?]*)$/);
+    if(m){wrap.appendChild(el('span','stress',m[1]));
+      if(m[2])wrap.appendChild(document.createTextNode(m[2]));return;}
+    wrap.appendChild(document.createTextNode(tok));
+  });
+  return wrap;
+}
+function renderAloud(){
+  var it=cur.items[qi];
+  setBar(cur.title,(qi+1)+' / '+cur.items.length);
+  main.innerHTML='';
+  if(!SPEECH)main.appendChild(el('div','audiowarn','Audio is not available in this browser. You can still read each line and say it aloud together.'));
+  var want=it.v||'female';
+  var box=el('div','aloudbox');
+  box.appendChild(aloudText(it.t));
+  box.appendChild(el('div','tipline',it.tip));
+  main.appendChild(box);
+  if(SPEECH){
+    main.appendChild(voiceBar(want));
+    var row=el('div','hearrow');
+    row.appendChild(speakBtn('\uD83D\uDD0A Listen',it.s,0.9,false,want,it.pitch));
+    row.appendChild(speakBtn('\uD83D\uDC22 Slowly',it.s,0.6,false,want,it.pitch));
+    main.appendChild(row);
+  }
+  var hasChunk=it.t.indexOf('//')>=0, hasStress=/\*.+?\*/.test(it.t);
+  var say='Now you say it.';
+  if(hasChunk&&hasStress)say+=' Pause at //, and say the underlined word a little louder.';
+  else if(hasChunk)say+=' Take a small pause at each //.';
+  else if(hasStress)say+=' Say the underlined word a little louder.';
+  else say+=' Copy the model exactly.';
+  main.appendChild(el('div','saynow',say));
+  footer.innerHTML='';
+  var back=el('button','navbtn ghost','Back');
+  back.onclick=function(){stopSpeak();if(qi>0){qi--;renderAloud();}else renderMenu();};
+  var tip=el('div','tip','Listen, then say it the same way. Try it twice.');
+  var next=el('button','navbtn',qi===cur.items.length-1?'Finish':'Next');
+  next.onclick=function(){stopSpeak();if(qi<cur.items.length-1){qi++;renderAloud();}else renderMenu();};
+  footer.appendChild(back);footer.appendChild(tip);footer.appendChild(next);
+}
+
+function renderPick(){
+  var q=cur.questions[qi];
+  setBar(cur.title,(qi+1)+' / '+cur.questions.length);
+  main.innerHTML='';
+  var box=el('div','qbox');
+  box.appendChild(el('div','qlabel','Question '+(qi+1)));
+  var head=el('div','qhead');
+  head.appendChild(el('div','qtext',q.q));
+  if(SPEECH)head.appendChild(speakBtn('\uD83D\uDD0A Listen',askText(q),0.85,true,QVOICE));
+  box.appendChild(head);
+  main.appendChild(box);
+  var wasAnswered=answered[qi];
+  var opts=el('div','opts');
+  q.o.forEach(function(txt,idx){
+    var b=el('button','opt');
+    var mk=el('span','mk',String.fromCharCode(97+idx)+')');
+    b.appendChild(mk);b.appendChild(document.createTextNode(' '+txt));
+    if(wasAnswered){
+      b.disabled=true;
+      if(idx===q.a)b.classList.add('correct');
+      else if(idx===wasAnswered.pick)b.classList.add('wrong');
+      else b.classList.add('dim');
+    }else{
+      b.onclick=function(){pickAnswer(idx);};
+    }
+    opts.appendChild(b);
+  });
+  main.appendChild(opts);
+  var fb=el('div','fb'); fb.id='fb';
+  if(wasAnswered){fb.classList.add(wasAnswered.pick===q.a?'ok':'no');
+    fb.textContent=wasAnswered.pick===q.a?"Correct!":("Not quite. The answer is \u201c"+q.o[q.a]+"\u201d.");}
+  main.appendChild(fb);
+  if(wasAnswered&&SPEECH){
+    var ht=hearText(cur,q);
+    var row=el('div','hearrow');
+    row.appendChild(speakBtn('\uD83D\uDD0A Hear it',ht,0.9,false,QVOICE));
+    row.appendChild(speakBtn('\uD83D\uDC22 Slowly',ht,0.6,false,QVOICE));
+    main.appendChild(row);
+    var qv=el('div','qvoice');
+    qv.appendChild(el('span','lbl','Model voice:'));
+    ['female','male'].forEach(function(g){
+      var c=el('button','chip'+(QVOICE===g?' on':''),g==='female'?'Female':'Male');
+      c.onclick=function(){QVOICE=g;renderPick();};
+      qv.appendChild(c);
+    });
+    var v=voiceFor(QVOICE);
+    qv.appendChild(el('span','lbl',v?('using '+v.name):'no voice found'));
+    main.appendChild(qv);
+    main.appendChild(el('div','saynow','Now you say it aloud.'));
+  }
+  renderPickFooter(!!wasAnswered);
+}
+
+function pickAnswer(idx){
+  var q=cur.questions[qi];
+  if(answered[qi])return;
+  var correct=idx===q.a;
+  answered[qi]={pick:idx,correct:correct};
+  if(correct)score++;
+  renderPick();
+}
+
+function renderPickFooter(answeredNow){
+  footer.innerHTML='';
+  var tip=el('div','tip', answeredNow? 'Tap Next to keep going.' : 'Tap an answer.');
+  var back=el('button','navbtn ghost','Back');
+  back.onclick=function(){stopSpeak();if(qi>0){qi--;renderPick();}else renderMenu();};
+  var next=el('button','navbtn', qi===cur.questions.length-1?'See score':'Next');
+  next.disabled=!answeredNow;
+  next.onclick=function(){
+    stopSpeak();
+    if(qi<cur.questions.length-1){qi++;renderPick();}
+    else renderScore();
+  };
+  footer.appendChild(back);footer.appendChild(tip);footer.appendChild(next);
+}
+
+function renderScore(){
+  setBar(cur.title,'Done');
+  var total=cur.questions.length;
+  var pct=score/total;
+  var band = pct>=0.9?'Excellent!' : pct>=0.7?'Well done!' : pct>=0.5?'Good work. Try it again.' : 'Keep practising. Try again.';
+  main.innerHTML='';
+  var w=el('div','scorewrap');
+  w.appendChild(el('div','big',score+' / '+total));
+  w.appendChild(el('div','band',band));
+  var btns=el('div','btns');
+  var again=el('button','navbtn','Try again');
+  again.onclick=function(){qi=0;score=0;answered=[];renderPick();};
+  var menu=el('button','navbtn ghost','Back to menu');
+  menu.onclick=renderMenu;
+  btns.appendChild(again);btns.appendChild(menu);
+  w.appendChild(btns);
+  main.appendChild(w);
+  footer.innerHTML='';
+}
+
+/* ---------- QUIZ ---------- */
+var teams=[], qorder=[], qpos=0, qhist=[];
+var SOLO=false, soloRight=0, soloMissed=[];
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startQuiz(order){
+  qorder=order||shuffle(QUIZ.map(function(_,i){return i;}));
+  qpos=0;qhist=[];soloRight=0;soloMissed=[];
+  quizQuestion();
+}
+function quizSetup(){
+  setBar('Quiz','');
+  footer.innerHTML='';
+  main.innerHTML='';
+  var s=el('div','setup');
+  s.appendChild(el('h2','','Quiz'));
+  s.appendChild(el('p',null,'Who is playing?'));
+
+  var modeChips=el('div','chips');
+  var teamBody=el('div');
+  var mode='teams';
+  function setMode(m){
+    mode=m;
+    Array.prototype.forEach.call(modeChips.children,function(x){x.classList.remove('on');});
+    modeChips.children[m==='teams'?0:1].classList.add('on');
+    teamBody.className=(m==='teams')?'':'hidden';
+    start.textContent=(m==='teams')?'Start team quiz':'Start my revision';
+    hint.textContent=(m==='teams')
+      ? 'The teacher reads each question. Tap the team that answers it.'
+      : 'You read each question, say your answer aloud, then check it yourself.';
+  }
+  ['Class teams','On my own'].forEach(function(lab,i){
+    var c=el('button','chip'+(i===0?' on':''),lab);
+    c.onclick=function(){setMode(i===0?'teams':'solo');};
+    modeChips.appendChild(c);
+  });
+  s.appendChild(modeChips);
+
+  var nteams=2;
+  var chips=el('div','chips');
+  [2,3,4].forEach(function(n){
+    var c=el('button','chip'+(n===2?' on':''),n+' teams');
+    c.onclick=function(){nteams=n;Array.prototype.forEach.call(chips.children,function(x){x.classList.remove('on');});c.classList.add('on');drawNames();};
+    chips.appendChild(c);
+  });
+  teamBody.appendChild(chips);
+  var names=el('div','names'); teamBody.appendChild(names);
+  function drawNames(){
+    names.innerHTML='';
+    for(var i=0;i<nteams;i++){
+      var inp=el('input');inp.type='text';inp.value='Team '+(i+1);inp.maxLength=18;
+      names.appendChild(inp);
+    }
+  }
+  drawNames();
+  s.appendChild(teamBody);
+
+  var hint=el('div','tipline','The teacher reads each question. Tap the team that answers it.');
+  s.appendChild(hint);
+
+  var start=el('button','navbtn','Start team quiz');
+  start.onclick=function(){
+    SOLO=(mode==='solo');
+    teams=[];
+    if(!SOLO){
+      Array.prototype.forEach.call(names.children,function(inp,i){
+        teams.push({name:(inp.value||('Team '+(i+1))).slice(0,18),score:0});
+      });
+    }
+    startQuiz();
+  };
+  s.appendChild(start);
+  main.appendChild(s);
+}
+
+function quizQuestion(){
+  if(qpos>=qorder.length){quizEnd();return;}
+  var item=QUIZ[qorder[qpos]];
+  setBar(SOLO?'My revision':'Team quiz',(qpos+1)+' / '+qorder.length);
+  main.innerHTML='';
+  main.appendChild(el('div','qcat',item.c));
+  var box=el('div','qbox');
+  box.appendChild(el('div','qtext',item.q));
+  main.appendChild(box);
+  var ansBox=el('div','answer hidden'); ansBox.id='ansBox';
+  ansBox.appendChild(el('span',null,'Answer: '));
+  ansBox.appendChild(document.createTextNode(item.a));
+  main.appendChild(ansBox);
+
+  var award=el('div','awardrow hidden'); award.id='award';
+  if(SOLO){
+    var got=el('button','navbtn','\u2713 I got it');
+    got.onclick=function(){soloRight++;qhist.push({solo:true,right:true,idx:qorder[qpos]});qpos++;quizQuestion();};
+    var not=el('button','navbtn ghost','\u2715 Not yet');
+    not.onclick=function(){soloMissed.push(qorder[qpos]);qhist.push({solo:true,right:false,idx:qorder[qpos]});qpos++;quizQuestion();};
+    award.appendChild(got);award.appendChild(not);
+  }else{
+    teams.forEach(function(t,i){
+      var b=el('button','navbtn',t.name+' +10');
+      b.onclick=function(){t.score+=10;qhist.push({team:i,pts:10});qpos++;quizQuestion();};
+      award.appendChild(b);
+    });
+    var none=el('button','navbtn ghost','No points');
+    none.onclick=function(){qhist.push({team:-1,pts:0});qpos++;quizQuestion();};
+    award.appendChild(none);
+  }
+  main.appendChild(award);
+
+  if(SOLO){
+    var prog=el('div','tipline','Correct so far: '+soloRight+' of '+qpos);
+    main.appendChild(prog);
+  }else{
+    drawScoreboard(main);
+  }
+
+  footer.innerHTML='';
+  var back=el('button','navbtn ghost','Menu');
+  back.onclick=renderMenu;
+  var tip=el('div','tip',SOLO
+    ? 'Say your answer aloud first, then check it.'
+    : 'Read the question. Let a team answer, then show it.');
+  var show=el('button','navbtn',SOLO?'Check my answer':'Show answer');
+  show.onclick=function(){document.getElementById('ansBox').classList.remove('hidden');
+    document.getElementById('award').classList.remove('hidden');
+    show.disabled=true;
+    tip.textContent=SOLO?'Were you right? Be honest with yourself.':'Tap the team that got it, or No points.';};
+  var undo=el('button','navbtn ghost','Undo');
+  undo.onclick=function(){
+    if(!qhist.length)return;
+    var h=qhist.pop();
+    if(h.solo){ if(h.right)soloRight=Math.max(0,soloRight-1);
+      else{var k=soloMissed.lastIndexOf(h.idx);if(k>=0)soloMissed.splice(k,1);} }
+    else if(h.team>=0)teams[h.team].score-=h.pts;
+    qpos=Math.max(0,qpos-1);quizQuestion();
+  };
+  footer.appendChild(back);footer.appendChild(undo);footer.appendChild(tip);footer.appendChild(show);
+}
+
+function drawScoreboard(parent){
+  var max=Math.max.apply(null,teams.map(function(t){return t.score;}));
+  var sb=el('div','scoreboard');
+  teams.forEach(function(t){
+    var c=el('div','tcard'+(t.score===max&&max>0?' lead':''));
+    c.appendChild(el('div','tn',t.name));
+    c.appendChild(el('div','ts',String(t.score)));
+    sb.appendChild(c);
+  });
+  parent.appendChild(sb);
+}
+
+function quizEnd(){
+  setBar(SOLO?'My revision':'Team quiz','Done');
+  main.innerHTML='';
+  var w=el('div','scorewrap');
+  var btns=el('div','btns');
+  if(SOLO){
+    var total=qorder.length;
+    var pct=total?soloRight/total:0;
+    var band=pct>=0.9?'Excellent!':pct>=0.7?'Well done!':pct>=0.5?'Good work. Try it again.':'Keep practising. Try again.';
+    w.appendChild(el('div','big',soloRight+' / '+total));
+    w.appendChild(el('div','band',band));
+    if(soloMissed.length){
+      var again=el('button','navbtn','Try the '+soloMissed.length+' I missed');
+      var miss=soloMissed.slice();
+      again.onclick=function(){startQuiz(shuffle(miss));};
+      btns.appendChild(again);
+    }
+    var all=el('button','navbtn'+(soloMissed.length?' ghost':''),'Start again');
+    all.onclick=function(){startQuiz();};
+    btns.appendChild(all);
+  }else{
+    var max=Math.max.apply(null,teams.map(function(t){return t.score;}));
+    var winners=teams.filter(function(t){return t.score===max;});
+    w.appendChild(el('div','big', winners.length>1?'It is a tie!':winners[0].name+' win!'));
+    w.appendChild(el('div','band', winners.map(function(t){return t.name+': '+t.score;}).join('   ')));
+    drawScoreboard(w);
+    var nq=el('button','navbtn','New quiz');
+    nq.onclick=quizSetup;
+    btns.appendChild(nq);
+  }
+  var menu=el('button','navbtn ghost','Back to menu');
+  menu.onclick=renderMenu;
+  btns.appendChild(menu);
+  w.appendChild(btns);
+  main.appendChild(w);
+  footer.innerHTML='';
+}
+
+/* ---------- controls ---------- */
+document.getElementById('menuBtn').onclick=renderMenu;
+document.getElementById('fsBtn').onclick=function(){
+  if(!document.fullscreenElement){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();}
+  else{if(document.exitFullscreen)document.exitFullscreen();}
+};
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){renderMenu();return;}
+  if(!cur||cur.kind==='quiz'||cur.kind==='aloud')return;
+  if(e.key==='ArrowRight'){var n=footer.querySelector('.navbtn:not(.ghost)');if(n&&!n.disabled)n.click();}
+  if(e.key==='ArrowLeft'){var b=footer.querySelector('.navbtn.ghost');if(b)b.click();}
+});
+renderMenu();
+</script>
+</body>
+</html>
